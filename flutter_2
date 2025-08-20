@@ -1,0 +1,562 @@
+6)Simple Hello World App
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(
+    const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Text(
+            'Hello, World!',
+            style: TextStyle(fontSize: 24),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+Output: A white screen with "Hello, World!" in the center in a larger font.
+7)A Simple Counter App
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: CounterPage(),
+    );
+  }
+}
+
+class CounterPage extends StatefulWidget {
+  const CounterPage({super.key});
+
+  @override
+  State<CounterPage> createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Counter App'),
+      ),
+      body: Center(
+        child: Text(
+          'You have pushed the button this many times: $_counter',
+          style: const TextStyle(fontSize: 20),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar titled "Counter App," a text that says "You have pushed the button this many times: 0," and a floating action button with a "+" icon. Tapping the button increases the number in the text.
+8)Displaying an Image from the Internet
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text('Image from Network'),
+        ),
+        body: Center(
+          child: Image.network(
+            'https://flutter.dev/assets/images/flutter-logo.svg',
+            width: 200,
+            height: 200,
+          ),
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar titled "Image from Network" and the Flutter logo displayed in the center.
+9)A Simple Column Layout
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Column Layout'),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Text('First Item'),
+              const Text('Second Item'),
+              const Text('Third Item'),
+              ElevatedButton(
+                onPressed: () {},
+                child: const Text('Button'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar. The body of the screen contains "First Item," "Second Item," "Third Item," and a button, all stacked vertically in the center.
+10)A Simple Row Layout
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Row Layout'),
+        ),
+        body: Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: <Widget>[
+              const Icon(Icons.star),
+              const Icon(Icons.favorite),
+              const Icon(Icons.thumb_up),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar titled "Row Layout" and three icons (star, heart, and thumbs up) spaced out horizontally in the center.
+11)Using a ListView to display a list
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Simple List'),
+        ),
+        body: ListView(
+          children: const <Widget>[
+            ListTile(
+              leading: Icon(Icons.map),
+              title: Text('Map'),
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_album),
+              title: Text('Album'),
+            ),
+            ListTile(
+              leading: Icon(Icons.phone),
+              title: Text('Phone'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar and a vertical list of three items, each with an icon and a title.
+12)Navigating to a New Screen
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: const FirstScreen(),
+      routes: {
+        '/second': (context) => const SecondScreen(),
+      },
+    );
+  }
+}
+
+class FirstScreen extends StatelessWidget {
+  const FirstScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('First Screen'),
+      ),
+      body: Center(
+        child: ElevatedButton(
+          child: const Text('Go to Second Screen'),
+          onPressed: () {
+            Navigator.pushNamed(context, '/second');
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class SecondScreen extends StatelessWidget {
+  const SecondScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Second Screen'),
+      ),
+      body: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text('Go back'),
+        ),
+      ),
+    );
+  }
+}
+Output:
+
+First Screen: A screen with an app bar titled "First Screen" and a button that says "Go to Second Screen."
+
+Second Screen: When the button is pressed, a new screen appears with an app bar titled "Second Screen" and a button that says "Go back." Tapping the "Go back" button returns to the first screen.
+13)Basic Text Input
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: MyForm(),
+    );
+  }
+}
+
+class MyForm extends StatefulWidget {
+  const MyForm({super.key});
+
+  @override
+  State<MyForm> createState() => _MyFormState();
+}
+
+class _MyFormState extends State<MyForm> {
+  final TextEditingController _controller = TextEditingController();
+  String _message = '';
+
+  void _submitText() {
+    setState(() {
+      _message = 'Hello, ${_controller.text}!';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Text Input'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: <Widget>[
+            TextField(
+              controller: _controller,
+              decoration: const InputDecoration(
+                labelText: 'Enter your name',
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _submitText,
+              child: const Text('Say Hello'),
+            ),
+            const SizedBox(height: 16),
+            Text(_message, style: const TextStyle(fontSize: 20)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with a text field, a "Say Hello" button, and an empty text widget below it. When you type your name and press the button, the message changes to "Hello, [Your Name]!"
+14)Using a SizedBox for spacing
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('SizedBox Example'),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Container(
+                width: 100,
+                height: 100,
+                color: Colors.blue,
+              ),
+              const SizedBox(height: 20), // Add vertical space
+              Container(
+                width: 100,
+                height: 100,
+                color: Colors.red,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar, and in the center, a blue square and a red square with 20 pixels of vertical space between them.
+15) Using a GestureDetector to handle taps
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('GestureDetector'),
+        ),
+        body: Center(
+          child: GestureDetector(
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Container Tapped!')),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(12.0),
+              color: Colors.blue,
+              child: const Text(
+                'Tap Me!',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar and a blue container in the center that says "Tap Me!". When you tap the container, a small bar appears at the bottom of the screen with the text "Container Tapped!".
+16)Simple CRUD App
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Simple CRUD',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const CrudHomePage(),
+    );
+  }
+}
+
+class CrudHomePage extends StatefulWidget {
+  const CrudHomePage({super.key});
+
+  @override
+  State<CrudHomePage> createState() => _CrudHomePageState();
+}
+
+class _CrudHomePageState extends State<CrudHomePage> {
+  // A list to store our simple data (strings)
+  final List<String> _items = [];
+  final TextEditingController _textController = TextEditingController();
+
+  // Function to create/add an item
+  void _addItem() {
+    if (_textController.text.isNotEmpty) {
+      setState(() {
+        _items.add(_textController.text);
+        _textController.clear();
+      });
+    }
+  }
+
+  // Function to update an item
+  void _updateItem(int index, String newText) {
+    setState(() {
+      _items[index] = newText;
+    });
+  }
+
+  // Function to delete an item
+  void _deleteItem(int index) {
+    setState(() {
+      _items.removeAt(index);
+    });
+  }
+
+  // A helper function to show a dialog for adding or editing
+  void _showInputDialog({int? index}) {
+    if (index != null) {
+      _textController.text = _items[index];
+    } else {
+      _textController.clear();
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(index == null ? 'Add Item' : 'Edit Item'),
+          content: TextField(
+            controller: _textController,
+            autofocus: true,
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(context),
+            ),
+            ElevatedButton(
+              child: Text(index == null ? 'Add' : 'Save'),
+              onPressed: () {
+                if (_textController.text.isNotEmpty) {
+                  if (index == null) {
+                    _addItem();
+                  } else {
+                    _updateItem(index, _textController.text);
+                  }
+                  Navigator.pop(context);
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Simple CRUD App'),
+      ),
+      body: ListView.builder(
+        itemCount: _items.length,
+        itemBuilder: (context, index) {
+          return ListTile(
+            title: Text(_items[index]),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                IconButton(
+                  icon: const Icon(Icons.edit, color: Colors.blue),
+                  onPressed: () => _showInputDialog(index: index),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                  onPressed: () => _deleteItem(index),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showInputDialog(),
+        tooltip: 'Add Item',
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+Output: A screen with an app bar titled "Simple CRUD App" and a floating action button with a "+" icon.
+
+Create: Tapping the "+" button opens a dialog with a text field. Enter text and tap "Add." The new item appears in a list on the screen.
+
+Read: The items are displayed in a scrollable list.
+
+Update: Tapping the pencil icon next to an item opens the same dialog with the item's current text. Edit the text and tap "Save." The item in the list is updated.
+
+Delete: Tapping the trash can icon next to an item instantly removes it from the list.
