@@ -418,145 +418,189 @@ class MyApp extends StatelessWidget {
 }
 Output: A screen with an app bar and a blue container in the center that says "Tap Me!". When you tap the container, a small bar appears at the bottom of the screen with the text "Container Tapped!".
 16)Simple CRUD App
+main.dart
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'crud_screen.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Simple CRUD',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const CrudHomePage(),
+      home: CrudScreen(),
     );
   }
 }
 
-class CrudHomePage extends StatefulWidget {
-  const CrudHomePage({super.key});
+crud_screen.dart
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 
+class CrudScreen extends StatefulWidget {
   @override
-  State<CrudHomePage> createState() => _CrudHomePageState();
+  _CrudScreenState createState() => _CrudScreenState();
 }
 
-class _CrudHomePageState extends State<CrudHomePage> {
-  // A list to store our simple data (strings)
-  final List<String> _items = [];
-  final TextEditingController _textController = TextEditingController();
+class _CrudScreenState extends State<CrudScreen> {
+  final TextEditingController _controller = TextEditingController();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Function to create/add an item
-  void _addItem() {
-    if (_textController.text.isNotEmpty) {
-      setState(() {
-        _items.add(_textController.text);
-        _textController.clear();
-      });
-    }
-  }
-
-  // Function to update an item
-  void _updateItem(int index, String newText) {
-    setState(() {
-      _items[index] = newText;
+  // Create function
+  Future<void> _createItem(String text) async {
+    await _firestore.collection('items').add({
+      'text': text,
+      'createdAt': Timestamp.now(),
     });
   }
 
-  // Function to delete an item
-  void _deleteItem(int index) {
-    setState(() {
-      _items.removeAt(index);
+  // Read function
+  Stream<QuerySnapshot> _getItems() {
+    return _firestore.collection('items').orderBy('createdAt').snapshots();
+  }
+
+  // Update function
+  Future<void> _updateItem(String docId, String newText) async {
+    await _firestore.collection('items').doc(docId).update({
+      'text': newText,
     });
   }
 
-  // A helper function to show a dialog for adding or editing
-  void _showInputDialog({int? index}) {
-    if (index != null) {
-      _textController.text = _items[index];
-    } else {
-      _textController.clear();
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(index == null ? 'Add Item' : 'Edit Item'),
-          content: TextField(
-            controller: _textController,
-            autofocus: true,
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Cancel'),
-              onPressed: () => Navigator.pop(context),
-            ),
-            ElevatedButton(
-              child: Text(index == null ? 'Add' : 'Save'),
-              onPressed: () {
-                if (_textController.text.isNotEmpty) {
-                  if (index == null) {
-                    _addItem();
-                  } else {
-                    _updateItem(index, _textController.text);
-                  }
-                  Navigator.pop(context);
-                }
-              },
-            ),
-          ],
-        );
-      },
-    );
+  // Delete function
+  Future<void> _deleteItem(String docId) async {
+    await _firestore.collection('items').doc(docId).delete();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Simple CRUD App'),
-      ),
-      body: ListView.builder(
-        itemCount: _items.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(_items[index]),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                IconButton(
-                  icon: const Icon(Icons.edit, color: Colors.blue),
-                  onPressed: () => _showInputDialog(index: index),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () => _deleteItem(index),
-                ),
-              ],
+      appBar: AppBar(title: Text('Firebase CRUD in Flutter')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: TextField(
+              controller: _controller,
+              decoration: InputDecoration(labelText: 'Enter Text'),
             ),
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showInputDialog(),
-        tooltip: 'Add Item',
-        child: const Icon(Icons.add),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              _createItem(_controller.text);
+              _controller.clear();
+            },
+            child: Text('Create Item'),
+          ),
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: _getItems(),
+              builder: (ctx, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return Center(child: Text('No items available.'));
+                }
+
+                final items = snapshot.data!.docs;
+                return ListView.builder(
+                  itemCount: items.length,
+                  itemBuilder: (ctx, index) {
+                    var item = items[index];
+                    return ListTile(
+                      title: Text(item['text']),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: Icon(Icons.edit),
+                            onPressed: () {
+                              _controller.text = item['text'];
+                              showDialog(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: Text('Edit Item'),
+                                  content: TextField(
+                                    controller: _controller,
+                                    decoration: InputDecoration(labelText: 'New Text'),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        _updateItem(item.id, _controller.text);
+                                        Navigator.of(ctx).pop();
+                                      },
+                                      child: Text('Update'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.delete),
+                            onPressed: () {
+                              _deleteItem(item.id);
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
-Output: A screen with an app bar titled "Simple CRUD App" and a floating action button with a "+" icon.
+output :
+Text Output Format Example:
 
-Create: Tapping the "+" button opens a dialog with a text field. Enter text and tap "Add." The new item appears in a list on the screen.
+Create Operation:
 
-Read: The items are displayed in a scrollable list.
+Input: Create Item
 
-Update: Tapping the pencil icon next to an item opens the same dialog with the item's current text. Edit the text and tap "Save." The item in the list is updated.
+Output:
 
-Delete: Tapping the trash can icon next to an item instantly removes it from the list.
+Success: "Item created successfully!"
+
+Error: "Error creating item: [error message]"
+
+Read Operation:
+
+Input: Fetch Items
+
+Output:
+
+Success: "Fetched [number] items successfully!"
+
+Error: "Error fetching items: [error message]"
+
+Update Operation:
+
+Input: Update Item
+
+Output:
+
+Success: "Item updated successfully!"
+
+Error: "Error updating item: [error message]"
+
+Delete Operation:
+
+Input: Delete Item
+
+Output:
+
+Success: "Item deleted successfully!"
+
+Error: "Error deleting item: [error message]"
